@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage 3 - Puzzle Rahasia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'retro-yellow': '#fff9d2',
+                        'retro-peach': '#ffebcc',
+                        'retro-lblue': '#bfddf0',
+                        'retro-blue': '#8cc0eb',
+                        'retro-dark': '#1f2937'
+                    },
+                    fontFamily: { 'pixel': ['"Press Start 2P"', 'cursive'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { margin: 0; touch-action: manipulation; }
+        
+        .pixel-box { 
+            border: 4px solid #1f2937; 
+            box-shadow: 6px 6px 0px #8cc0eb; 
+        }
+
+        .pixel-btn { 
+            border: 4px solid #1f2937; 
+            box-shadow: 4px 4px 0px #1f2937; 
+            transition: all 0.1s; 
+            display: inline-block;
+        }
+        .pixel-btn:active { 
+            box-shadow: 0px 0px 0px #1f2937; 
+            transform: translate(4px, 4px); 
+        }
+
+        /* CONTAINER PUZZLE (Grid 4x4) */
+        #puzzle-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 2px; /* Jarak antar kotak sedikit saja */
+            background-color: #1f2937; /* Warna sela-sela kotak */
+            border: 4px solid #1f2937;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        .puzzle-piece {
+            /* Pastikan nama file gambarnya sesuai */
+            background-image: url('img/download (19).jpeg');
+            background-size: 400% 400%; /* 4x4 = ukuran harus di-zoom 400% */
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            transition: filter 0.2s;
+        }
+
+        /* Gaya saat kotak diklik/dipilih */
+        .selected {
+            outline: 4px solid #ff4d4d; /* Border merah tebal ke dalam */
+            outline-offset: -4px;
+            filter: brightness(1.2);
+            z-index: 10;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+        }
+        .blink-text { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body class="bg-retro-peach font-pixel text-retro-dark min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="mb-2 text-[12px] text-center w-full mt-2">STAGE 3/3 (BOSS)</div>
+
+    <div class="pixel-box bg-white p-4 w-full max-w-sm text-center">
+        
+        <h2 class="text-[12px] text-retro-blue leading-loose mb-2 font-bold mt-2">
+            PUZZLE FOTO 🧩
+        </h2>
+        
+        <div class="bg-retro-yellow p-3 border-2 border-retro-dark mb-4 text-left">
+            <p class="text-[8px] leading-loose text-gray-700 text-center">
+                Klik potongan pertama, lalu klik potongan kedua untuk <strong>menukar posisinya</strong>. Susun gambarnya sampai utuh!
+            </p>
+        </div>
+
+        <div id="puzzle-board" class="mb-4">
+            </div>
+
+        <p id="moves-counter" class="text-[9px] text-gray-500 mb-2">Total Langkah: 0</p>
+    </div>
+
+    <div id="modal-win" class="modal-overlay">
+        <div class="pixel-box bg-white p-6 w-[80%] max-w-[300px] text-center">
+            <h2 class="text-green-500 text-sm mb-4 blink-text">ACCESS GRANTED!</h2>
+            <div class="text-4xl mb-4">🔓</div>
+            <p class="text-[9px] leading-loose mb-6">Hebat banget kamu bisa pecahin puzzle rumit ini! <br><br>Sekarang buka hadiah utamamu!</p>
+            <button onclick="goToFinal()" class="w-full pixel-btn bg-retro-lblue py-3 text-[10px] font-bold text-gray-800">
+                [ BUKA HADIAH 🎁 ]
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const rows = 4;
+        const cols = 4;
+        let pieces = [];
+        let selectedIdx = null;
+        let moves = 0;
+
+        const board = document.getElementById('puzzle-board');
+        const movesCounter = document.getElementById('moves-counter');
+        const modalWin = document.getElementById('modal-win');
+
+        // Fungsi inisialisasi puzzle
+        function initPuzzle() {
+            // Buat array urut [0, 1, 2, ..., 15]
+            pieces = Array.from({length: rows * cols}, (_, i) => i);
+            
+            // Acak array (Fisher-Yates Shuffle)
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+            
+            moves = 0;
+            renderPuzzle();
+        }
+
+        // Render kotak-kotak puzzle
+        function renderPuzzle() {
+            board.innerHTML = '';
+            movesCounter.innerText = `Total Langkah: ${moves}`;
+
+            pieces.forEach((pieceVal, index) => {
+                let div = document.createElement('div');
+                div.className = 'puzzle-piece';
+                
+                // Tambahkan kelas jika sedang dipilih
+                if (index === selectedIdx) {
+                    div.classList.add('selected');
+                }
+
+                // Hitung posisi background yang BENAR untuk kepingan ini (pieceVal)
+                let correctRow = Math.floor(pieceVal / cols);
+                let correctCol = pieceVal % cols;
+                
+                // Set posisi background CSS (dikali 100 / (4-1) agar sejajar grid)
+                div.style.backgroundPosition = `${(correctCol / (cols - 1)) * 100}% ${(correctRow / (rows - 1)) * 100}%`;
+
+                // Event saat diklik
+                div.onclick = () => handlePieceClick(index);
+                board.appendChild(div);
+            });
+        }
+
+        // Logika saat kepingan diklik
+        function handlePieceClick(index) {
+            // Jika belum ada yang dipilih, jadikan ini sebagai pilihan pertama
+            if (selectedIdx === null) {
+                selectedIdx = index;
+                renderPuzzle();
+            } 
+            // Jika sudah ada yang dipilih dan yang diklik sekarang BUKAN kotak yang sama
+            else {
+                if (selectedIdx !== index) {
+                    // Tukar posisi di dalam array
+                    let temp = pieces[selectedIdx];
+                    pieces[selectedIdx] = pieces[index];
+                    pieces[index] = temp;
+                    moves++;
+                }
+                
+                // Hilangkan pilihan
+                selectedIdx = null;
+                renderPuzzle();
+                
+                // Cek apakah sudah menang
+                checkWin();
+            }
+        }
+
+        // Cek apakah semua urutan di array sudah kembali ke [0, 1, ..., 15]
+        function checkWin() {
+            let isWon = pieces.every((val, i) => val === i);
+            if (isWon) {
+                setTimeout(() => {
+                    modalWin.style.display = 'flex';
+                }, 400); // Beri jeda sedikit agar dia bisa melihat gambar utuhnya
+            }
+        }
+
+        function goToFinal() {
+            window.location.href = "final.html"; // Arahkan ke halaman The Grand Reveal
+        }
+
+        // Jalankan game saat halaman dimuat
+        initPuzzle();
+    </script>
+</body>
+</html>

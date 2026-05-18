@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage 2 - Kuis Logika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'retro-yellow': '#fff9d2',
+                        'retro-peach': '#ffebcc',
+                        'retro-lblue': '#bfddf0',
+                        'retro-blue': '#8cc0eb',
+                        'retro-dark': '#1f2937'
+                    },
+                    fontFamily: { 'pixel': ['"Press Start 2P"', 'cursive'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { margin: 0; touch-action: manipulation; }
+        
+        .pixel-box { 
+            border: 4px solid #1f2937; 
+            box-shadow: 6px 6px 0px #8cc0eb; 
+        }
+
+        .pixel-btn { 
+            border: 4px solid #1f2937; 
+            box-shadow: 4px 4px 0px #1f2937; 
+            transition: all 0.1s; 
+            display: inline-block;
+            text-align: left;
+        }
+        .pixel-btn:active { 
+            box-shadow: 0px 0px 0px #1f2937; 
+            transform: translate(4px, 4px); 
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+        }
+        .blink-text { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="bg-retro-lblue font-pixel text-retro-dark min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="mb-2 text-[12px] text-center w-full mt-2">STAGE 2/3</div>
+
+    <div class="pixel-box bg-white p-4 w-full max-w-sm text-center">
+        
+        <div class="border-4 border-retro-dark bg-retro-yellow mb-4 mx-auto w-[90%]">
+            <video src="video/13.mp4" autoplay loop muted playsinline class="w-full h-auto"></video>
+        </div>
+
+        <div class="flex justify-between items-center mb-2 px-2">
+            <p class="text-[8px]">SKOR: <span id="score-display">0</span>/5</p>
+            <div id="hearts-container" class="text-sm text-red-500">❤️❤️❤️❤️❤️</div>
+        </div>
+        
+        <div class="bg-retro-peach p-4 border-4 border-retro-dark mb-4 text-center">
+            <p id="question-text" class="text-[9px] md:text-[10px] leading-loose text-gray-800 font-bold">
+                Memuat pertanyaan...
+            </p>
+        </div>
+
+        <div id="options-container" class="flex flex-col gap-3">
+            </div>
+
+    </div>
+
+    <div id="modal-gameover" class="modal-overlay">
+        <div class="pixel-box bg-white p-6 w-[80%] max-w-[300px] text-center">
+            <h2 class="text-red-500 text-sm mb-4 blink-text">GAME OVER!</h2>
+            <div class="text-3xl mb-4">💔</div>
+            <p class="text-[9px] leading-loose mb-6">Masa kamu ngga paham logikaku sih? Nyawamu habis!</p>
+            <button onclick="resetGame()" class="w-full pixel-btn bg-retro-peach py-3 text-[10px] font-bold text-gray-800 text-center">
+                [ COBA LAGI ]
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-win" class="modal-overlay">
+        <div class="pixel-box bg-white p-6 w-[80%] max-w-[300px] text-center">
+            <h2 class="text-green-500 text-sm mb-4 blink-text">LEVEL CLEARED!</h2>
+            <p class="text-[9px] leading-loose mb-6">Wah, kamu ternyata peka banget dan hafal logikaku! 😘</p>
+            <button onclick="nextStage()" class="w-full pixel-btn bg-retro-yellow py-3 text-[10px] font-bold text-gray-800 text-center">
+                [ LANJUT STAGE 3 ]
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE 10 PERTANYAAN RANDOM (Menjebak & Lucu)
+        const questionBank = [
+            {
+                q: 'Kalau aku ditanya "Mau makan di mana?" terus aku jawab "Terserah", itu artinya...',
+                options: [
+                    { text: 'Bebas pilih tempat makan apa aja asal kenyang.', correct: false },
+                    { text: 'Makan angin bareng di atas genteng.', correct: false },
+                    { text: 'Kamu harus bisa baca pikiranku dan sebutin makanan yang lagi aku pengen!', correct: true }
+                ]
+            },
+            {
+                q: 'Waktu aku ngambek terus ditanya "Kamu kenapa?", dan aku jawab "Ngga apa-apa". Maksud aslinya?',
+                options: [
+                    { text: 'Memang lagi baik-baik aja, ngga ada masalah.', correct: false },
+                    { text: 'Tadi keselek biji semangka.', correct: false },
+                    { text: 'Ada apa-apa tingkat dewa! Minta maaf sekarang juga walau gatau salahmu apa!', correct: true }
+                ]
+            },
+            {
+                q: 'Baju di lemariku udah numpuk parah sampai susah ditutup, tapi aku selalu ngerasa...',
+                options: [
+                    { text: 'Bisa buka toko baju *thrift* nih.', correct: false },
+                    { text: 'Lemarinya nyusut karena sering dicuci.', correct: false },
+                    { text: 'Aku ngga punya baju sama sekali buat jalan hari ini!', correct: true }
+                ]
+            },
+            {
+                q: 'Kalau aku bilang "Aku udah OTW nih", kemungkinan besar aku lagi...',
+                options: [
+                    { text: 'Udah di atas motor nungguin lampu merah.', correct: false },
+                    { text: 'Lagi naik elang indosiar biar cepet.', correct: false },
+                    { text: 'Masih pakai handuk dan baru mau nyari pensil alis.', correct: true }
+                ]
+            },
+            {
+                q: 'Waktu aku nanya "Bagusan baju yang A atau B?", padahal sebenarnya...',
+                options: [
+                    { text: 'Aku beneran butuh saran karena bingung.', correct: false },
+                    { text: 'Pengen pake karung goni aja biar *aesthetic*.', correct: false },
+                    { text: 'Dalam hati aku udah milih satu, awas aja kalo kamu pilih yang beda!', correct: true }
+                ]
+            },
+            {
+                q: 'Nanya "Sayang, aku gendutan ngga?", jawaban yang menyelematkan nyawamu adalah...',
+                options: [
+                    { text: '"Iya sih, pipinya nambah dikit." (Auto Perang)', correct: false },
+                    { text: 'Pura-pura pingsan biar ngga usah jawab.', correct: false },
+                    { text: '"Masa sih? Timbangannya yang rusak tuh, buang aja!"', correct: true }
+                ]
+            },
+            {
+                q: 'Fungsi utama dari jedai (jepitan badai) buat cewek adalah...',
+                options: [
+                    { text: 'Tentu saja untuk menjepit rambut agar rapi.', correct: false },
+                    { text: 'Buat jepit hidung kalau lagi pilek.', correct: false },
+                    { text: 'Buat dicari-cari panik tiap pagi karena selalu hilang secara gaib.', correct: true }
+                ]
+            },
+            {
+                q: 'Kalau aku tiba-tiba diam aja pas kita lagi jalan bareng, kemungkinan besar karena...',
+                options: [
+                    { text: 'Lagi sariawan stadium akhir.', correct: false },
+                    { text: 'Lagi hafalin perkalian 9 dalam hati.', correct: false },
+                    { text: 'Lagi nunggu kamu peka buat nawarin beli jajan/makanan.', correct: true }
+                ]
+            },
+            {
+                q: 'Janji "Tunggu bentar, 5 menit lagi kelar dandannya" menurut zona waktu cewek sama dengan...',
+                options: [
+                    { text: 'Benar-benar 300 detik pas.', correct: false },
+                    { text: '5 detik aja karena pakai sihir.', correct: false },
+                    { text: 'Waktu yang tak terhingga sampai alis simetris dan *glowing*.', correct: true }
+                ]
+            },
+            {
+                q: 'Kalau kita lagi berantem terus aku bilang "Yaudah lupain aja!", yang harus kamu lakukan adalah...',
+                options: [
+                    { text: 'Mengangguk setuju dan beneran ngelupain.', correct: false },
+                    { text: 'Langsung pergi tidur karena masalah udah kelar.', correct: false },
+                    { text: 'Jangan berani-berani dilupain! Terus bujuk sampai aku luluh.', correct: true }
+                ]
+            }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let maxLives = 5;
+        let currentLives = maxLives;
+        const targetScore = 5; // Butuh 5 jawaban benar buat menang
+
+        // Elemen HTML
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const heartsContainer = document.getElementById('hearts-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const modalGameOver = document.getElementById('modal-gameover');
+        const modalWin = document.getElementById('modal-win');
+
+        // Fungsi mengacak array (Pertanyaan & Pilihan)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame() {
+            currentLives = maxLives;
+            score = 0;
+            currentQuestionIndex = 0;
+            modalGameOver.style.display = 'none';
+            modalWin.style.display = 'none';
+            updateHearts();
+            scoreDisplay.innerText = score;
+
+            // Ambil 5 pertanyaan random dari bank soal
+            let shuffledBank = shuffleArray([...questionBank]);
+            currentQuestions = shuffledBank.slice(0, targetScore + 2); // Ambil lebih buat cadangan
+
+            loadQuestion();
+        }
+
+        function updateHearts() {
+            let heartsHTML = '';
+            for (let i = 0; i < maxLives; i++) {
+                heartsHTML += (i < currentLives) ? '❤️' : '🖤';
+            }
+            heartsContainer.innerHTML = heartsHTML;
+        }
+
+        function loadQuestion() {
+            if (score >= targetScore) {
+                modalWin.style.display = 'flex';
+                return;
+            }
+
+            let qData = currentQuestions[currentQuestionIndex];
+            questionText.innerText = qData.q;
+            optionsContainer.innerHTML = '';
+
+            // Acak pilihan A, B, C agar posisi jawaban benar selalu berubah
+            let shuffledOptions = shuffleArray([...qData.options]);
+            const labels = ['A', 'B', 'C'];
+
+            shuffledOptions.forEach((opt, index) => {
+                let btn = document.createElement('button');
+                btn.className = 'w-full pixel-btn bg-white p-3 text-[8px] md:text-[9px] text-gray-800 leading-relaxed';
+                btn.innerHTML = `<span class="text-retro-blue font-bold mr-2">${labels[index]}.</span> ${opt.text}`;
+                
+                btn.onclick = () => checkAnswer(opt.correct);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect) {
+            if (isCorrect) {
+                // Jawaban Benar
+                score++;
+                scoreDisplay.innerText = score;
+                document.body.classList.add('bg-green-200');
+                setTimeout(() => document.body.classList.remove('bg-green-200'), 200);
+            } else {
+                // Jawaban Salah
+                currentLives--;
+                updateHearts();
+                document.body.classList.add('bg-red-200');
+                setTimeout(() => document.body.classList.remove('bg-red-200'), 200);
+
+                if (currentLives <= 0) {
+                    setTimeout(() => { modalGameOver.style.display = 'flex'; }, 300);
+                    return;
+                }
+            }
+
+            // Lanjut ke pertanyaan berikutnya
+            currentQuestionIndex++;
+            
+            // Cek jika pertanyaan habis tapi belum menang (ini proteksi saja)
+            if(currentQuestionIndex >= currentQuestions.length) {
+                currentQuestionIndex = 0; // Ulang dari awal list jika cadangan habis
+            }
+
+            setTimeout(() => {
+                loadQuestion();
+            }, 300); // Jeda sebentar biar kelihatan efek warna
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        function nextStage() {
+            window.location.href = "stage3.html";
+        }
+
+        // Mulai Game
+        initGame();
+    </script>
+</body>
+</html>

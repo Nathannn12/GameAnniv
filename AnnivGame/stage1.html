@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage 1 - Scary Maze</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'retro-yellow': '#fff9d2',
+                        'retro-peach': '#ffebcc',
+                        'retro-lblue': '#bfddf0',
+                        'retro-blue': '#8cc0eb',
+                        'retro-dark': '#1f2937'
+                    },
+                    fontFamily: { 'pixel': ['"Press Start 2P"', 'cursive'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { margin: 0; overflow: hidden; touch-action: none; }
+        
+        .pixel-box { 
+            border: 4px solid #1f2937; 
+            box-shadow: 6px 6px 0px #8cc0eb; 
+        }
+
+        .pixel-btn { 
+            border: 4px solid #1f2937; 
+            box-shadow: 4px 4px 0px #1f2937; 
+            transition: all 0.1s; 
+            display: inline-block;
+        }
+        .pixel-btn:active { 
+            box-shadow: 0px 0px 0px #1f2937; 
+            transform: translate(4px, 4px); 
+        }
+
+        /* CONTAINER LABIRIN */
+        #maze-container {
+            position: relative;
+            width: 100%; 
+            max-width: 400px; 
+            aspect-ratio: 1 / 1; 
+            margin: 0 auto;
+            background-color: #1f2937; 
+            border: 4px solid #1f2937;
+            cursor: crosshair; 
+            overflow: hidden;
+        }
+
+        .track {
+            position: absolute;
+            background-color: #ffffff; 
+        }
+
+        /* KARAKTER DIPERKECIL AGAR PAS DENGAN JALUR SEMPIT */
+        #player {
+            position: absolute;
+            width: 8%; 
+            height: 8%;
+            pointer-events: none; 
+            z-index: 10;
+            display: none; 
+            border-radius: 50%;
+        }
+        
+        #goal {
+            position: absolute;
+            width: 10%; 
+            height: 10%;
+            bottom: 4%;
+            right: 15%;
+            z-index: 5;
+        }
+
+        #jumpscare {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: black;
+            background-image: url('img/Bapa.jpeg');
+            background-size: cover;
+            background-position: center;
+            z-index: 9000;
+            display: none;
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 2px) rotate(0deg); }
+            20% { transform: translate(-2px, -2px) rotate(-1deg); }
+            40% { transform: translate(-3px, 0px) rotate(1deg); }
+            60% { transform: translate(3px, 2px) rotate(0deg); }
+            80% { transform: translate(-1px, 2px) rotate(-1deg); }
+            100% { transform: translate(2px, -2px) rotate(1deg); }
+        }
+
+        /* KOTAK START */
+        #start-area {
+            position: absolute;
+            top: 5%; left: 5%;
+            width: 12%; height: 12%;
+            background-color: #ffebcc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(4px, 2.5vw, 6px); 
+            color: #1f2937;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 20;
+            text-align: center;
+            border: 2px solid #8cc0eb;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+        }
+        .blink-text { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body class="bg-retro-peach font-pixel text-retro-dark min-h-screen flex flex-col items-center justify-center p-4">
+
+    <audio id="audio-jumpscare" src="audio/akansayalawan.mp3" preload="auto"></audio>
+
+    <div class="mb-4 text-[12px] text-center w-full">STAGE 1/3</div>
+
+    <div class="pixel-box bg-white p-4 w-full max-w-sm text-center">
+        <p class="text-[9px] leading-loose mb-2 text-retro-blue">
+            MISI: Tuntun Rafi ke Chintya!
+        </p>
+        <p class="text-[8px] text-gray-500 mb-4 leading-loose">
+            Hati-hati! Jalannya sempit. Gerakkan jarimu perlahan jangan sampai keluar garis putih!
+        </p>
+        
+        <div id="maze-container">
+            <div id="start-area">MULAI</div>
+
+            <div class="track" style="top: 5%; left: 5%; width: 12%; height: 35%;"></div>
+            <div class="track" style="top: 28%; left: 5%; width: 45%; height: 12%;"></div>
+            <div class="track" style="top: 5%; left: 38%; width: 12%; height: 35%;"></div>
+            <div class="track" style="top: 5%; left: 38%; width: 45%; height: 12%;"></div>
+            
+            <div class="track" style="top: 5%; left: 71%; width: 12%; height: 65%;"></div>
+            
+            <div class="track" style="top: 43%; left: 5%; width: 78%; height: 12%;"></div>
+            <div class="track" style="top: 43%; left: 25%; width: 12%; height: 45%;"></div>
+            
+            <div class="track" style="top: 76%; left: 25%; width: 70%; height: 12%;"></div>
+            
+            <div class="track" style="top: 76%; left: 73%; width: 12%; height: 20%;"></div>
+
+            <img id="player" src="img/fi.png" alt="Fi" onerror="this.src='img/fi.jpg'">
+            <img id="goal" src="img/chin.png" alt="Chin" onerror="this.src='img/chin.jpg'">
+        </div>
+    </div>
+
+    <div id="jumpscare"></div>
+
+    <div id="modal-gameover" class="modal-overlay">
+        <div class="pixel-box bg-white p-6 w-[80%] max-w-[300px] text-center">
+            <h2 class="text-red-500 text-sm mb-4 blink-text">GAME OVER!</h2>
+            <p class="text-[9px] leading-loose mb-6">Keluar jalur woy!<br>Bapa-bapa marah tuh.</p>
+            <button onclick="resetGame()" class="w-full pixel-btn bg-retro-peach py-3 text-[10px] font-bold text-gray-800">
+                [ COBA LAGI ]
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-win" class="modal-overlay">
+        <div class="pixel-box bg-white p-6 w-[80%] max-w-[300px] text-center">
+            <h2 class="text-green-500 text-sm mb-4 blink-text">LEVEL CLEARED!</h2>
+            <p class="text-[9px] leading-loose mb-6">YAY! Rafi berhasil nemuin Chintya ❤️</p>
+            <button onclick="nextStage()" class="w-full pixel-btn bg-retro-lblue py-3 text-[10px] font-bold text-gray-800">
+                [ LANJUT STAGE 2 ]
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const mazeContainer = document.getElementById('maze-container');
+        const player = document.getElementById('player');
+        const startArea = document.getElementById('start-area');
+        const jumpscare = document.getElementById('jumpscare');
+        const audioJumpscare = document.getElementById('audio-jumpscare');
+        
+        const modalGameOver = document.getElementById('modal-gameover');
+        const modalWin = document.getElementById('modal-win');
+
+        let isPlaying = false;
+
+        startArea.addEventListener('click', (e) => {
+            isPlaying = true;
+            startArea.style.display = 'none';
+            player.style.display = 'block';
+            updatePlayerPosition(e);
+        });
+
+        startArea.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isPlaying = true;
+            startArea.style.display = 'none';
+            player.style.display = 'block';
+            updatePlayerPosition(e.touches[0]);
+        }, {passive: false});
+
+        function updatePlayerPosition(e) {
+            if (!isPlaying) return;
+
+            let clientX = e.clientX;
+            let clientY = e.clientY;
+
+            const rect = mazeContainer.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            // Offset dihitung agar gambar Fi berada tepat di tengah kursor/jari
+            const offsetX = player.offsetWidth / 2;
+            const offsetY = player.offsetHeight / 2;
+
+            player.style.left = `${x - offsetX}px`; 
+            player.style.top = `${y - offsetY}px`;
+
+            checkCollision(clientX, clientY, x, y, rect);
+        }
+
+        function checkCollision(clientX, clientY, localX, localY, rect) {
+            player.style.display = 'none';
+            const elementBelow = document.elementFromPoint(clientX, clientY);
+            player.style.display = 'block';
+
+            if (!elementBelow) return;
+
+            if (elementBelow.id === 'goal') {
+                isPlaying = false;
+                modalWin.style.display = 'flex'; 
+                return;
+            }
+
+            // Batas luar dinding mengikuti ukuran dinamis kotak (rect.width & rect.height)
+            const isOutsideContainer = localX < 0 || localY < 0 || localX > rect.width || localY > rect.height;
+            if (isOutsideContainer || elementBelow.id === 'maze-container') {
+                triggerJumpscare();
+            }
+        }
+
+        function triggerJumpscare() {
+            if (!isPlaying) return;
+            isPlaying = false;
+            
+            audioJumpscare.currentTime = 0;
+            audioJumpscare.play(); 
+
+            jumpscare.style.display = 'block';
+
+            setTimeout(() => {
+                jumpscare.style.display = 'none';
+                player.style.display = 'none';
+                modalGameOver.style.display = 'flex'; 
+            }, 2000);
+        }
+
+        function resetGame() {
+            modalGameOver.style.display = 'none'; 
+            startArea.style.display = 'flex'; 
+        }
+
+        function nextStage() {
+            window.location.href = "stage2.html"; 
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (isPlaying) {
+                updatePlayerPosition(e);
+            }
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isPlaying) {
+                e.preventDefault();
+                updatePlayerPosition(e.touches[0]);
+            }
+        }, {passive: false});
+
+        document.addEventListener('touchend', () => {
+             if (isPlaying) triggerJumpscare();
+        });
+
+    </script>
+</body>
+</html>

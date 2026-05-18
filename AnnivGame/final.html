@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Grand Finale</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'retro-yellow': '#fff9d2',
+                        'retro-peach': '#ffebcc',
+                        'retro-lblue': '#bfddf0',
+                        'retro-blue': '#8cc0eb',
+                        'retro-dark': '#1f2937'
+                    },
+                    fontFamily: { 'pixel': ['"Press Start 2P"', 'cursive'] }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { margin: 0; }
+        
+        .pixel-box { 
+            border: 4px solid #1f2937; 
+            box-shadow: 6px 6px 0px #8cc0eb; 
+        }
+
+        .pixel-btn { 
+            border: 4px solid #1f2937; 
+            box-shadow: 4px 4px 0px #1f2937; 
+            transition: all 0.1s; 
+            display: block;
+            width: 100%;
+        }
+        
+        .pixel-btn:active { 
+            box-shadow: 0px 0px 0px #1f2937; 
+            transform: translate(4px, 4px); 
+        }
+
+        /* Kotak isi surat dropdown */
+        .letter-content {
+            border-left: 4px solid #1f2937;
+            border-right: 4px solid #1f2937;
+            border-bottom: 4px solid #1f2937;
+            background-color: #fff9d2; /* Latar kuning pucat ala kertas tua */
+            padding: 20px;
+            display: none; /* Disembunyikan secara default */
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .heart-beat { animation: beat 1s infinite alternate; }
+        @keyframes beat { to { transform: scale(1.2); } }
+    </style>
+</head>
+<body class="bg-retro-peach font-pixel text-retro-dark min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="text-4xl mb-4 heart-beat">❤️</div>
+
+    <div class="pixel-box bg-white p-5 w-full max-w-md text-center">
+        
+        <h1 class="text-base md:text-lg text-retro-blue leading-loose mb-2 mt-2">
+            YOU WIN! 🎉
+        </h1>
+        
+        <p class="text-[9px] leading-loose text-gray-600 mb-6 border-b-2 border-dashed border-gray-300 pb-4">
+            Selamat sayang! Kamu sudah berhasil menamatkan semua misinya. Sebagai hadiahnya, aku punya dua pesan rahasia untukmu. Klik untuk membuka ya!
+        </p>
+
+        <div class="mb-5 text-left">
+            <button onclick="toggleLetter('letter1', 'arrow1')" class="pixel-btn bg-retro-lblue p-4 text-[10px] md:text-[11px] font-bold flex justify-between items-center text-gray-800">
+                <span>✉️ PESAN PERTAMA</span>
+                <span id="arrow1">▼</span>
+            </button>
+            <div id="letter1" class="letter-content">
+                <div class="text-[9px] leading-[2.2] text-gray-800 space-y-4 text-justify">
+                    <p>Aku tahu, terkadang dunia ini bisa terasa begitu dingin dan asing. Ada kalanya kamu merasa belum bisa menemukan tempat untuk benar-benar bersandar, belum bisa mendapatkan kenyamanan dan kehangatan dari lingkungan di sekitarmu. Tidak apa-apa... sungguh, tidak apa-apa jika kamu merasa demikian.</p>
+                    
+                    <p>Kita harus ingat bahwa setiap orang memang memiliki masalah dan pertarungan di hidupnya masing-masing. Terkadang, beban mereka sendiri membuat mereka tidak bisa menjadi "rumah" yang hangat untukmu. Atau mungkin, itulah yang membuatmu merasa canggung dan kewalahan ketika mereka tiba-tiba meluapkan segala emosinya kepadamu. Kamu tidak perlu memaksakan diri untuk langsung terbiasa dengan semua itu. Kamu berhak untuk mengambil jeda dan menjaga batas untuk dirimu sendiri.</p>
+                    
+                    <p>Tapi satu hal yang aku mohon padamu: tolong jangan pernah khawatir, apalagi merasa putus asa. Aku sangat yakin, kebahagiaan yang selama ini kamu cari pasti akan menjemputmu, bahkan meski tanpa campur tangan mereka. Kamu akan menemukan cahaya dan senyummu sendiri di tempat yang mungkin tidak pernah kamu duga.</p>
+                    
+                    <p>Dan selama kamu berjalan mencari kebahagiaan itu, kamu tidak akan pernah sendirian. Ada aku di sini. Aku akan selalu menemanimu, menjadi pendengar setiamu, dan merengkuhmu saat dunia terasa terlalu bising. Aku berjanji akan terus berdiri di sampingmu, menggenggam tanganmu erat-erat, hingga waktu akhirnya memaksa kita untuk berpisah di ujung napas... lalu kita akan saling mencari dan dipersatukan kembali di surga nanti.</p>
+                    
+                    <p>Jadi, kuatkan hatimu ya. Jangan biarkan orang-orang di sekitarmu yang hanya bisa mengganggu dan menyakitimu meredupkan cahayamu yang indah. Tutup telingamu dari suara-suara sumbang yang tidak memberimu kedamaian. Tidak usah pedulikan mereka.</p>
+                    
+                    <p>Fokuslah pada dirimu, pada kebahagiaanmu, dan ketahuilah bahwa bagiku, kamu selalu lebih dari cukup. Tetaplah kuat, karena kamu adalah hal yang paling berharga yang ingin aku tuju setiap hari. ❤️</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-6 text-left">
+            <button onclick="toggleLetter('letter2', 'arrow2')" class="pixel-btn bg-retro-peach p-4 text-[10px] md:text-[11px] font-bold flex justify-between items-center text-gray-800">
+                <span>✉️ PESAN KEDUA</span>
+                <span id="arrow2">▼</span>
+            </button>
+            <div id="letter2" class="letter-content">
+                <div class="text-[9px] leading-[2.2] text-gray-800 space-y-4 text-justify">
+                    <p>Dari lubuk hatiku yang paling dalam, aku ingin mengucapkan terima kasih. Terima kasih karena sudah bersedia menggenggam tanganku dan menemaniku melewati setiap proses kehidupan. Terima kasih atas kesabaranmu yang tak berujung, dan karena telah memberiku ruang serta kesempatan untuk mengenal sosok seindah dirimu.</p>
+
+                    <p>Terkadang aku merenung, kehadiranmu mungkin adalah salah satu kado terindah yang pernah Tuhan titipkan untukku. Seseorang yang memilih untuk menetap, yang selalu berusaha mengerti, dan yang menyulap hal-hal biasa menjadi jauh lebih bermakna. Sejujurnya, aku tak pernah menyangka akan menemukan perasaan yang seperti ini—sebuah cinta yang begitu tenang, namun memiliki kedalaman yang luar biasa.</p>
+
+                    <p>Mulai dari hal-hal kecil dan sederhana yang kita lalui bersama, hingga tawa di momen-momen yang mungkin hanya kita berdua yang memahaminya—semuanya berubah menjadi memori yang tak ternilai harganya hanya karena ada kamu di dalamnya. Di saat dunia sedang terasa membebani, kamu selalu punya cara magis untuk membuat segalanya terasa lebih ringan.</p>
+
+                    <p>Aku sangat sadar, aku ini masih jauh dari kata sempurna. Masih banyak sekali celah dan kurangku, dan mungkin aku masih sering keliru. Maafkan aku ya, jika terkadang sikapku begitu menjengkelkan, membuatmu kesal, lelah, atau bahkan tanpa sadar sampai membuatmu meneteskan air mata. Tapi, di balik semua kekuranganku itu, terima kasih karena kamu tidak pernah melepaskan tanganku. Terima kasih karena terus memilih untuk bertahan di sisiku, memeluk segala kurangku, bahkan di saat hari-hari kita sedang tidak mudah. Ketulusanmu memaafkan dan bertahan itulah hal yang paling berharga dan paling aku syukuri darimu.</p>
+
+                    <p>Seringkali aku bertanya-tanya, kebaikan apa yang pernah aku lakukan di masa lalu hingga aku pantas mendapatkan seseorang sepertimu? Aku mungkin tak akan pernah menemukan jawaban pastinya. Tapi satu hal yang sangat aku yakini: aku teramat bersyukur. Bersyukur karena semesta menyilangkan jalan kita, bersyukur bisa mengenal hatimu sedekat ini, dan bersyukur karena aku bisa memanggilmu milikku.</p>
+
+                    <p>Harapanku, semoga apa pun yang sedang kita rajut saat ini bisa terus mekar menjadi sesuatu yang indah. Kita jalani pelan-pelan saja ya, tak perlu ada yang diburu-buru. Yang terpenting, kita berdua terus berjanji untuk saling menjaga, saling merawat, dan saling mengerti.</p>
+
+                    <p>Dan jika suatu hari nanti awan mendung datang dan segalanya terasa sulit, aku harap kita akan selalu ingat mengapa kita berani memulai perjalanan ini, dan mengapa hati kita saling memilih sejak awal.</p>
+
+                    <p>Karena bagiku... kamu bukan hanya sekadar seseorang yang spesial. Kamu adalah seseorang yang ingin aku dekap, aku jaga, dan aku miliki dalam hidupku untuk waktu yang sangat, sangat lama. ❤️</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-retro-yellow p-3 mt-4 border-2 border-dashed border-retro-dark">
+            <p class="text-[9px] text-gray-700 font-bold leading-loose">
+                Terima kasih sudah menyelesaikan permainan kecil ini. Happy Anniversary yang ke-4 tahun, Sayang! I love you in quiet ways that keep growing! ✨
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleLetter(letterId, arrowId) {
+            const letter = document.getElementById(letterId);
+            const arrow = document.getElementById(arrowId);
+            
+            // Logika toggle (buka/tutup)
+            if (letter.style.display === "block") {
+                letter.style.display = "none";
+                arrow.innerText = "▼";
+            } else {
+                letter.style.display = "block";
+                arrow.innerText = "▲";
+            }
+        }
+    </script>
+</body>
+</html>
